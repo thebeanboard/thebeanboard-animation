@@ -1,149 +1,90 @@
 (() => {
-  const canvas = document.querySelector(".animation");
-  const context = canvas.getContext("2d");
-  const soundtrack = document.querySelector("#soundtrack");
+  const video = document.querySelector("#animation-video");
   const status = document.querySelector("#status");
-  const pauseButton = document.querySelector("#pause");
   const soundButton = document.querySelector("#sound");
+  const pauseButton = document.querySelector("#pause");
+  const replayButton = document.querySelector("#replay");
   const exportButton = document.querySelector("#export");
-  const artwork = new Image();
+  let recording = false;
 
-  const WIDTH = canvas.width;
-  const HEIGHT = canvas.height;
-  const DURATION = 22633;
-  const segments = [
-    [0, .12, 3.35, 15, 0, 0],
-    [.12, .34, 1, 0, 0, 0],
-    [.34, .46, 1, 0, 0, 0],
-    [.46, .62, 1, 0, -.1, 0],
-    [.62, 1, 1, 0, -.1, 0]
-  ];
-
-  let elapsed = 0;
-  let previousFrame = 0;
-  let paused = false;
-  let soundOn = false;
-  let animating = true;
-
-  artwork.src = "bean-board-artwork.svg";
-
-  function ease(value) {
-    const t = Math.max(0, Math.min(1, value));
-    return t * t * (3 - 2 * t);
+  function updateControls() {
+    soundButton.textContent = video.muted ? "Sound off" : "Sound on";
+    soundButton.setAttribute("aria-pressed", String(!video.muted));
+    pauseButton.textContent = video.paused ? "Resume" : "Pause";
+    pauseButton.setAttribute("aria-pressed", String(video.paused));
   }
 
-  function transformAt(progress) {
-    const segment = segments.find(item => progress <= item[1]) || segments[segments.length - 1];
-    const index = segments.indexOf(segment);
-    const start = index === 0 ? [3.45, -13, 0, 0] : segments[index - 1].slice(2);
-    const end = segment.slice(2);
-    const local = ease((progress - segment[0]) / (segment[1] - segment[0]));
-    return start.map((value, i) => value + (end[i] - value) * local);
+  function play() {
+    video.play().then(() => {
+      status.textContent = video.muted ? "Playing · sound off" : "Playing";
+      updateControls();
+    }).catch(() => {
+      status.textContent = "Ready · press Replay to start";
+      updateControls();
+    });
   }
 
-  function draw(progress) {
-    context.fillStyle = "#c62680";
-    context.fillRect(0, 0, WIDTH, HEIGHT);
-    if (!artwork.complete || !artwork.naturalWidth) return;
-
-    const [scale, degrees, shiftX, shiftY] = transformAt(progress);
-    context.save();
-    context.translate(WIDTH * (.5 + shiftX), HEIGHT * (.5 + shiftY));
-    context.rotate(degrees * Math.PI / 180);
-    context.scale(scale, scale);
-    context.drawImage(artwork, -WIDTH / 2, -HEIGHT / 2, WIDTH, HEIGHT);
-    context.restore();
-  }
-
-  function syncAudio() {
-    if (!soundOn) return;
-    soundtrack.currentTime = Math.min(elapsed / 1000, soundtrack.duration || DURATION / 1000);
-    if (paused || elapsed >= DURATION) soundtrack.pause();
-    else soundtrack.play().catch(() => {});
-  }
-
-  function updateButtons() {
-    pauseButton.textContent = paused ? "Resume" : "Pause";
-    pauseButton.setAttribute("aria-pressed", String(paused));
-    soundButton.textContent = soundOn ? "Sound on" : "Sound off";
-    soundButton.setAttribute("aria-pressed", String(soundOn));
-  }
-
-  function tick(now) {
-    if (animating && !paused) {
-      if (previousFrame) elapsed = Math.min(DURATION, elapsed + now - previousFrame);
-      if (elapsed >= DURATION) {
-        animating = false;
-        soundtrack.pause();
-        status.textContent = "Finished · Replay to watch again";
-      }
-    }
-    previousFrame = now;
-    draw(elapsed / DURATION);
-    requestAnimationFrame(tick);
-  }
-
-  function replay() {
-    elapsed = 0;
-    previousFrame = 0;
-    paused = false;
-    animating = true;
-    status.textContent = "Playing";
-    if (soundOn) {
-      soundtrack.currentTime = 0;
-      soundtrack.play().catch(() => {});
-    }
-    updateButtons();
-  }
-
-  document.querySelector("#replay").addEventListener("click", replay);
-  pauseButton.addEventListener("click", () => {
-    if (elapsed >= DURATION) {
-      replay();
-      return;
-    }
-    paused = !paused;
-    if (paused) soundtrack.pause();
-    else if (soundOn) syncAudio();
-    status.textContent = paused ? "Paused" : "Playing";
-    updateButtons();
+  video.addEventListener("loadedmetadata", () => {
+    status.textContent = "Ready";
+    updateControls();
+  });
+  video.addEventListener("canplay", () => {
+    if (video.paused && video.currentTime === 0) play();
+  });
+  video.addEventListener("play", updateControls);
+  video.addEventListener("pause", () => {
+    if (!recording && !video.ended) status.textContent = "Paused";
+    updateControls();
+  });
+  video.addEventListener("ended", () => {
+    status.textContent = "Finished · Replay to watch again";
+    updateControls();
   });
 
   soundButton.addEventListener("click", () => {
-    soundOn = !soundOn;
-    if (soundOn) syncAudio();
-    else soundtrack.pause();
-    updateButtons();
+    video.muted = !video.muted;
+    status.textContent = video.muted ? "Playing · sound off" : "Playing";
+    updateControls();
+  });
+  replayButton.addEventListener("click", () => {
+    video.currentTime = 0;
+    play();
+  });
+  pauseButton.addEventListener("click", () => {
+    if (video.paused) play();
+    else video.pause();
   });
 
   exportButton.addEventListener("click", async () => {
-    const types = ["video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"];
-    const mimeType = types.find(type => MediaRecorder.isTypeSupported(type));
-    if (!mimeType || !canvas.captureStream) {
-      status.textContent = "WebM export needs a browser with MediaRecorder and canvas capture support.";
+    const capture = video.captureStream || video.mozCaptureStream;
+    const mimeType = [
+      "video/webm;codecs=vp9,opus",
+      "video/webm;codecs=vp8,opus",
+      "video/webm"
+    ].find(type => window.MediaRecorder && MediaRecorder.isTypeSupported(type));
+
+    if (!capture || !mimeType) {
+      status.textContent = "WebM export needs a browser with video capture and MediaRecorder support.";
       return;
     }
-    if (!artwork.complete || !artwork.naturalWidth) await new Promise(resolve => artwork.addEventListener("load", resolve, { once: true }));
 
+    const wasMuted = video.muted;
+    recording = true;
     exportButton.disabled = true;
-    exportButton.textContent = "Rendering…";
-    status.textContent = "Rendering a 22.6 second WebM…";
+    replayButton.disabled = true;
+    pauseButton.disabled = true;
+    soundButton.disabled = true;
+    exportButton.textContent = "Recording…";
+    status.textContent = "Recording the 22.6 second animation…";
 
-    const stream = canvas.captureStream(30);
-    let audioStream;
-    const captureAudio = soundtrack.captureStream || soundtrack.mozCaptureStream;
-    if (captureAudio) {
-      soundtrack.currentTime = 0;
-      soundtrack.muted = false;
-      try {
-        await soundtrack.play();
-        audioStream = captureAudio.call(soundtrack);
-        audioStream.getAudioTracks().forEach(track => stream.addTrack(track));
-      } catch (_) {
-        audioStream = null;
-      }
+    video.pause();
+    video.muted = false;
+    video.currentTime = 0;
+    if (video.readyState < 2) {
+      await new Promise(resolve => video.addEventListener("canplay", resolve, { once: true }));
     }
 
+    const stream = capture.call(video);
     const recorder = new MediaRecorder(stream, { mimeType });
     const chunks = [];
     recorder.addEventListener("dataavailable", event => {
@@ -158,29 +99,23 @@
       link.click();
       setTimeout(() => URL.revokeObjectURL(url), 1500);
       stream.getTracks().forEach(track => track.stop());
-      if (audioStream) audioStream.getTracks().forEach(track => track.stop());
-      soundtrack.pause();
-      soundtrack.muted = false;
+      recording = false;
+      video.muted = wasMuted;
       exportButton.disabled = false;
+      replayButton.disabled = false;
+      pauseButton.disabled = false;
+      soundButton.disabled = false;
       exportButton.textContent = "Export WebM";
-      status.textContent = audioStream ? "WebM downloaded with soundtrack." : "WebM downloaded.";
+      status.textContent = "WebM downloaded with the original motion.";
+      updateControls();
+    }, { once: true });
+    video.addEventListener("ended", () => {
+      if (recording && recorder.state !== "inactive") recorder.stop();
     }, { once: true });
 
     recorder.start();
-    const started = performance.now();
-    function renderFrame(now) {
-      const progress = Math.min(1, (now - started) / DURATION);
-      draw(progress);
-      if (progress < 1) requestAnimationFrame(renderFrame);
-      else recorder.stop();
-    }
-    requestAnimationFrame(renderFrame);
+    await video.play();
   });
 
-  artwork.addEventListener("load", () => draw(elapsed / DURATION));
-  artwork.addEventListener("error", () => {
-    status.textContent = "Could not load the Keynote title artwork.";
-  });
-  updateButtons();
-  requestAnimationFrame(tick);
+  updateControls();
 })();

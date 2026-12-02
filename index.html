@@ -10,16 +10,26 @@
 <body>
   <main>
     <header class="intro">
-      <p class="eyebrow">A little motion for</p>
+      <p class="eyebrow">Original Keynote motion</p>
       <h1>The Bean Board</h1>
     </header>
-    <section class="stage" aria-label="The Bean Board animated title card">
-      <canvas class="animation" width="1920" height="1080" role="img" aria-label="Animated title card with the Bean Board name, cat, and dog silhouettes"></canvas>
+    <section class="stage" aria-label="The Bean Board animation">
+      <video
+        id="animation-video"
+        class="animation-video"
+        src="bean-board-animation.mp4"
+        poster="bean-board-artwork.jpg"
+        autoplay
+        muted
+        playsinline
+        preload="auto"
+        aria-label="The Bean Board animation with title, ribbon, color panels, cat and dog">
+      </video>
     </section>
     <section class="controls" aria-label="Animation controls">
       <div class="identity">
         <span class="mark" aria-hidden="true">B</span>
-        <span><strong>The Bean Board</strong><small>Title animation · 22.6 seconds</small></span>
+        <span><strong>The Bean Board</strong><small>1920 × 1080 · 22.6 seconds</small></span>
       </div>
       <div class="actions">
         <button id="sound" type="button" aria-pressed="false">Sound off</button>
@@ -28,8 +38,7 @@
         <button id="export" class="primary" type="button">Export WebM</button>
       </div>
     </section>
-    <p id="status" class="status" role="status" aria-live="polite">Playing</p>
-    <audio id="soundtrack" src="bean-board-audio.m4a" preload="auto"></audio>
+    <p id="status" class="status" role="status" aria-live="polite">Loading animation…</p>
   </main>
   <script src="app.js"></script>
 </body>
