@@ -25,7 +25,7 @@
   let soundOn = false;
   let animating = true;
 
-  artwork.src = "bean-board-artwork.jpg";
+  artwork.src = "bean-board-artwork.svg";
 
   function ease(value) {
     const t = Math.max(0, Math.min(1, value));

@@ -1,6 +1,6 @@
 # The Bean Board animation
 
-A browser-based title animation built from the original Keynote deck. It keeps the title-card artwork and soundtrack, then adds a close-up reveal, a small rotation, a pullback, and a final hold.
+A browser-based title animation built from the original Keynote deck. The player uses a five-color SVG trace of the title card and keeps the original soundtrack, then adds a close-up reveal, a small rotation, a pullback, and a final hold.
 
 ## Play it
 
@@ -9,7 +9,8 @@ Serve this folder locally with python3 -m http.server 8000, then open http://loc
 ## Source files
 
 - The Bean Board Animation.key — original Keynote source.
-- bean-board-artwork.jpg — title-card preview extracted from the Keynote file.
+- bean-board-artwork.svg — vector trace used by the animation.
+- bean-board-artwork.jpg — original raster preview, retained as a reference.
 - bean-board-audio.m4a — soundtrack extracted from the Keynote file.
 - index.html, style.css, app.js — browser player and animation.
 
