@@ -10,28 +10,38 @@
 <body>
   <main>
     <header class="intro">
-      <p class="eyebrow">Vector recreation · guided by the Keynote export</p>
+      <p class="eyebrow">Original Keynote animation</p>
       <h1>The Bean Board</h1>
     </header>
-    <section class="stage" aria-label="The Bean Board vector animation">
-      <canvas class="animation" width="1920" height="1080" role="img" aria-label="Animated ribbon, colored panels, cat, dog, title, and particle dissolve"></canvas>
+    <section class="stage" aria-label="Frame-matched Keynote animation">
+      <video
+        id="animation-video"
+        class="animation-video"
+        src="bean-board-animation.mp4"
+        type="video/mp4"
+        poster="bean-board-artwork.jpg"
+        autoplay
+        muted
+        playsinline
+        preload="auto"
+        aria-label="The original The Bean Board animation, including the ribbon, title, color panels, cat, dog, and particle dissolve">
+      </video>
     </section>
     <section class="controls" aria-label="Animation controls">
       <div class="identity">
         <span class="mark" aria-hidden="true">B</span>
-        <span><strong>The Bean Board</strong><small>Vector animation · 22.6 seconds</small></span>
+        <span><strong>The Bean Board</strong><small>Frame-matched · 1920 × 1080 · 30 fps</small></span>
       </div>
       <div class="actions">
         <button id="sound" type="button" aria-pressed="false">Sound off</button>
         <button id="replay" type="button">Replay</button>
         <button id="pause" type="button" aria-pressed="false">Pause</button>
         <button id="export" class="primary" type="button">Export WebM</button>
-        <a class="reference" href="bean-board-animation.mp4" target="_blank" rel="noreferrer">Reference movie</a>
+        <a class="reference" href="vector.html">Vector recreation</a>
       </div>
     </section>
-    <p id="status" class="status" role="status" aria-live="polite">Playing</p>
-    <audio id="soundtrack" src="bean-board-audio.m4a" preload="auto"></audio>
+    <p id="status" class="status" role="status" aria-live="polite">Loading animation…</p>
   </main>
-  <script src="app.js"></script>
+  <script src="video-player.js"></script>
 </body>
 </html>

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171117">
+  <title>The Bean Board vector recreation</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header class="intro">
+      <p class="eyebrow">Editable vector recreation</p>
+      <h1>The Bean Board</h1>
+    </header>
+    <section class="stage" aria-label="The Bean Board vector animation">
+      <canvas class="animation" width="1920" height="1080" role="img" aria-label="Animated ribbon, colored panels, cat, dog, title, and particle dissolve"></canvas>
+    </section>
+    <section class="controls" aria-label="Animation controls">
+      <div class="identity">
+        <span class="mark" aria-hidden="true">B</span>
+        <span><strong>The Bean Board</strong><small>Vector animation · 22.6 seconds</small></span>
+      </div>
+      <div class="actions">
+        <button id="sound" type="button" aria-pressed="false">Sound off</button>
+        <button id="replay" type="button">Replay</button>
+        <button id="pause" type="button" aria-pressed="false">Pause</button>
+        <button id="export" class="primary" type="button">Export WebM</button>
+        <a class="reference" href="index.html">Frame-matched version</a>
+        <a class="reference" href="bean-board-animation.mp4" target="_blank" rel="noreferrer">Reference movie</a>
+      </div>
+    </section>
+    <p id="status" class="status" role="status" aria-live="polite">Playing</p>
+    <audio id="soundtrack" src="bean-board-audio.m4a" preload="auto"></audio>
+  </main>
+  <script src="vector-player.js"></script>
+</body>
+</html>
